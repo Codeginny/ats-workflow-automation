@@ -1,0 +1,6 @@
+.venv
+.git
+.env
+.panel_clave
+__pycache__
+docs

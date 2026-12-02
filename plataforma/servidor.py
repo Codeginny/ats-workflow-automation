@@ -71,6 +71,9 @@ MAX_TURNOS = {"oferta": 60, "cv": 30, "busqueda": 80, "palabras": 15, "palabra":
 # ---------------------------------------------------------------- acceso
 
 def clave_panel():
+    # En la demo publicada la clave es fija y se muestra en la pantalla de ingreso.
+    if os.environ.get("CLAVE_PANEL"):
+        return os.environ["CLAVE_PANEL"]
     if not ARCHIVO_CLAVE.exists():
         ARCHIVO_CLAVE.write_text(f"{secrets.randbelow(900000) + 100000}", encoding="utf-8")
     return ARCHIVO_CLAVE.read_text(encoding="utf-8").strip()
@@ -96,6 +99,8 @@ def login():
             r.set_cookie(COOKIE, clave_panel(), max_age=60 * 60 * 24 * 365, httponly=True, samesite="Lax")
             return r
         error = '<p class="login-error" role="alert">Clave incorrecta.</p>'
+    if os.environ.get("CLAVE_PANEL"):
+        error += f'<p role="note">Demo pública con datos ficticios: la clave es <strong>{os.environ["CLAVE_PANEL"]}</strong>.</p>'
     html = personalizar((ESTATICOS / "login.html").read_text(encoding="utf-8"))
     return html.replace("<!--ERROR-->", error)
 
